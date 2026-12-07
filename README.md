@@ -65,6 +65,8 @@ pnpm dev
 
 Abra [http://localhost:3000](http://localhost:3000). A landing oferece acesso a `/login` e `/register`. Após autenticação, use as rotas em `/dashboard` (devedores, débitos e parcelas).
 
+Na lista de devedores, o ícone de link gera um endereço `/share/<token>` para enviar ao devedor. Essa página é pública e somente leitura: mostra apenas as dívidas daquele devedor e para de funcionar quando o link é regenerado ou desativado.
+
 ### 5. Build de produção (opcional)
 
 ```bash
