@@ -5,7 +5,6 @@ import { deleteDebtorAction } from "@/actions/debtor/debtor.action";
 import { User, Mail, Phone, Trash } from "lucide-react";
 import { DebtorDialog } from "@/components/debtor/debtor-dialog";
 import { ChargeDialog } from "@/components/charge/charge-dialog";
-import { ShareLinkDialog } from "@/components/debtor/share-link-dialog";
 
 export function DebtorCard({ debtor }: { debtor: Debtor }) {
     return (
@@ -42,7 +41,6 @@ export function DebtorCard({ debtor }: { debtor: Debtor }) {
                 </div>
                 <div className="flex shrink-0 items-center gap-1 transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0">
                     <ChargeDialog debtorId={debtor.id} debtorName={debtor.name} variant="icon" />
-                    <ShareLinkDialog debtorId={debtor.id} debtorName={debtor.name} debtorPhone={debtor.phone} />
                     <DebtorDialog className="max-w-2xl" debtor={debtor} />
                     <button
                         type="button"

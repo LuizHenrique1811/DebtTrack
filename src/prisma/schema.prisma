@@ -90,10 +90,6 @@ model Debtor {
     email String?
     phone String?
 
-    // Token do link público de acompanhamento: quem tem o link vê só as
-    // dívidas deste devedor. Nulo quando o link está desativado.
-    shareToken String? @unique
-
     userId String
     user   User   @relation(fields: [userId], references: [id])
 
