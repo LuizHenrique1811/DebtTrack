@@ -26,8 +26,8 @@ export function Select({
   className,
   ...props
 }: FormSelectProps) {
-
-  const id = idProp ?? registration.name ?? useId();
+  const generatedId = useId();
+  const id = idProp ?? registration.name ?? generatedId;
 
   return (
     <div className="flex flex-col gap-1.5">

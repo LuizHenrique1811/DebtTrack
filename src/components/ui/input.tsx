@@ -11,7 +11,8 @@ export function Input({ label, error, registration, className, defaultValue, inp
   // type="number" sozinho abre o teclado completo no iOS; inputMode garante o teclado numérico
   const resolvedInputMode = inputMode ?? (props.type === "number" ? "numeric" : undefined);
 
-  const inputId = props.id || registration?.name || useId();
+  const generatedId = useId();
+  const inputId = props.id || registration?.name || generatedId;
 
   return (
     <div className="flex flex-col gap-1.5">
