@@ -1,5 +1,7 @@
 # DebtTrack
 
+[![Testes](https://github.com/LuizHenrique1811/DebtTrack/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LuizHenrique1811/DebtTrack/actions/workflows/ci.yml)
+
 Controle de valores a receber: quem deve, quanto falta e o que já venceu.
 
 **[Acessar o sistema](https://debittrack.luizhenriquedev.com)** · Next.js 16 · TypeScript · PostgreSQL · Prisma 7 · Auth.js
@@ -55,7 +57,7 @@ As telas não acessam o banco. Elas chamam server actions, que conferem a sessã
 | Dados | PostgreSQL, Prisma 7 |
 | Autenticação | Auth.js com e-mail e senha |
 | Validação | Zod |
-| Testes | Jest |
+| Testes | Jest, com GitHub Actions a cada mudança |
 | Hospedagem | Vercel |
 
 ## Rodar no seu computador
@@ -93,7 +95,7 @@ Para começar com dados de exemplo, rode `node prisma/seed-test-account.mjs`. El
 
 | Comando | O que faz |
 | --- | --- |
-| `pnpm exec jest` | Roda os testes |
+| `pnpm test` | Roda os testes |
 | `pnpm lint` | Analisa o código com ESLint |
 | `pnpm build` | Gera o Prisma Client e a versão de produção |
 | `pnpm start` | Inicia a versão de produção |
@@ -110,10 +112,6 @@ Para começar com dados de exemplo, rode `node prisma/seed-test-account.mjs`. El
    ```
 
 4. Publique. O `pnpm build` já gera o Prisma Client.
-
-## Próximos passos
-
-- Rodar os testes e o ESLint no GitHub Actions a cada mudança.
 
 ---
 
