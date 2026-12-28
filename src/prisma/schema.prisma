@@ -93,7 +93,18 @@ model Debtor {
     userId String
     user   User   @relation(fields: [userId], references: [id])
 
-    debts Debit[]
+    debts     Debit[]
+    shareLink DebtorShareLink?
+}
+
+// Link público de acompanhamento: quem tem o token vê só as dívidas deste
+// devedor. Sem registro, o link está desativado. Fica fora de Debtor para que
+// as consultas de devedores não dependam dele.
+model DebtorShareLink {
+    debtorId String @id
+    token    String @unique
+
+    debtor Debtor @relation(fields: [debtorId], references: [id], onDelete: Cascade)
 }
 
 model Debit {
