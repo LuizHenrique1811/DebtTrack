@@ -106,13 +106,7 @@ Para começar com dados de exemplo, rode `node prisma/seed-test-account.mjs`. El
 
 1. Crie um banco PostgreSQL de produção.
 2. Em **Settings → Environment Variables**, defina `DATABASE_URL` e `AUTH_SECRET`.
-3. Aplique as migrações nesse banco antes de cada publicação que mude o schema:
-
-   ```bash
-   DATABASE_URL="<url-de-producao>" pnpm exec prisma migrate deploy
-   ```
-
-4. Publique. O `pnpm build` já gera o Prisma Client.
+3. Publique. O `pnpm build` gera o Prisma Client e, só em produção, aplica as migrações pendentes. Se uma migração falhar, a publicação é interrompida e a versão anterior continua no ar.
 
 ---
 
