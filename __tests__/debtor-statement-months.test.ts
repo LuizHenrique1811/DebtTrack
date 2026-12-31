@@ -1,5 +1,9 @@
 import type { DebtorStatement } from "@/core/debtor/debtor-statement-calculator";
-import { filterDebitsByMonth, getStatementMonths } from "@/core/debtor/debtor-statement-months";
+import {
+  filterDebitsByMonth,
+  getStatementMonths,
+  getUpcomingMonths,
+} from "@/core/debtor/debtor-statement-months";
 
 type Debit = DebtorStatement["debits"][number];
 type Installment = Debit["installments"][number];
@@ -54,6 +58,30 @@ describe("getStatementMonths", () => {
 
   it("should return nothing without debits", () => {
     expect(getStatementMonths([])).toEqual([]);
+  });
+});
+
+describe("getUpcomingMonths", () => {
+  const months = getStatementMonths(DEBITS);
+
+  it("should list the current month onwards and sum what is late from before", () => {
+    const upcoming = getUpcomingMonths(months, "2027-01");
+
+    expect(upcoming.months.map((item) => item.month)).toEqual(["2027-01"]);
+    expect(upcoming.previousOverdue).toBe(70);
+  });
+
+  it("should not count the current month as previous", () => {
+    const upcoming = getUpcomingMonths(months, "2026-12");
+
+    expect(upcoming.months.map((item) => item.month)).toEqual(["2026-12", "2027-01"]);
+    expect(upcoming.previousOverdue).toBe(0);
+  });
+
+  it("should keep the current month even without installments", () => {
+    expect(getUpcomingMonths(months, "2027-03").months).toEqual([
+      { month: "2027-03", total: 0, paid: 0, remaining: 0, isOverdue: false },
+    ]);
   });
 });
 

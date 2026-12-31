@@ -35,6 +35,26 @@ export function getStatementMonths(debits: StatementItem[]) {
 
 export type StatementMonth = ReturnType<typeof getStatementMonths>[number];
 
+// Meses que o devedor pode escolher: do atual em diante. O atual aparece mesmo
+// sem parcelas. O atraso dos meses anteriores vem à parte, para não sumir.
+export function getUpcomingMonths(months: StatementMonth[], currentMonth: string) {
+    const current = months.find((item) => item.month === currentMonth) ?? {
+        month: currentMonth,
+        total: 0,
+        paid: 0,
+        remaining: 0,
+        isOverdue: false,
+    };
+
+    return {
+        months: [current, ...months.filter((item) => item.month > currentMonth)],
+        previousOverdue: months
+            .filter((item) => item.month < currentMonth)
+            .reduce((total, item) => total.plus(item.remaining), new Prisma.Decimal(0))
+            .toNumber(),
+    };
+}
+
 // Só as parcelas do mês, com os totais de cada débito refeitos para ele.
 export function filterDebitsByMonth(debits: StatementItem[], month: string): StatementItem[] {
     return debits
