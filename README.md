@@ -23,7 +23,7 @@ Quem empresta dinheiro costuma perder o controle. As parcelas ficam na memória 
 - **Mostra o que pede atenção**: parcelas em atraso, vencimentos da semana e saldo de cada devedor.
 - **Monta a cobrança pronta**, para enviar pelo WhatsApp, copiar, compartilhar como imagem ou salvar em PDF.
 - **Gera relatórios** por mês e por devedor.
-- **Dá um link para cada devedor** acompanhar as próprias dívidas, sem login e só para leitura. Dá para trocar ou desativar o link quando quiser.
+- **Dá um link para cada devedor** acompanhar as próprias dívidas e ver quanto pagar em cada mês, sem login e só para leitura. Dá para trocar ou desativar o link quando quiser.
 - **Funciona bem no celular**, com o menu numa barra no rodapé.
 
 | Cobranças do mês | No celular |
