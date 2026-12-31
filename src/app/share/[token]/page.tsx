@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { InstallmentStatus } from "@prisma/client";
 import {
     getDebtorStatementByToken,
     type DebtorStatementView,
 } from "@/core/debtor/debtor-share.service";
-import { cn, formatCurrency, formatDateShortPt } from "@/lib/utils";
+import {
+    filterDebitsByMonth,
+    getStatementMonths,
+    type StatementMonth,
+} from "@/core/debtor/debtor-statement-months";
+import { cn, formatCurrency, formatDateShortPt, formatMonthPt } from "@/lib/utils";
 
 // Página pública: fica fora do proxy de login. O token na URL não deve vazar
 // para outros sites (Referer) nem ser indexado por buscadores.
@@ -60,6 +66,117 @@ function Summary({ summary }: { summary: DebtorStatementView["summary"] }) {
     );
 }
 
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+function MonthTile({
+    href,
+    label,
+    value,
+    note,
+    isSelected,
+    isAlert = false,
+}: {
+    href: string;
+    label: string;
+    value: string;
+    note?: string;
+    isSelected: boolean;
+    isAlert?: boolean;
+}) {
+    return (
+        <Link
+            href={href}
+            scroll={false}
+            prefetch={false}
+            aria-current={isSelected ? "true" : undefined}
+            className={cn(
+                "block h-full rounded-lg border p-3 transition-colors",
+                isSelected
+                    ? "border-emerald-600 bg-emerald-50 dark:border-emerald-500 dark:bg-emerald-900/30"
+                    : "border-zinc-200 hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600",
+            )}
+        >
+            <span className="block text-sm text-zinc-600 dark:text-zinc-400">{label}</span>
+            <span className="mt-0.5 block font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
+                {value}
+            </span>
+            {note ? (
+                <span
+                    className={cn(
+                        "block text-xs",
+                        isAlert ? "text-red-600 dark:text-red-400" : "text-zinc-600 dark:text-zinc-400",
+                    )}
+                >
+                    {note}
+                </span>
+            ) : null}
+        </Link>
+    );
+}
+
+function MonthPicker({
+    path,
+    months,
+    remaining,
+    selected,
+}: {
+    path: string;
+    months: StatementMonth[];
+    remaining: number;
+    selected?: string;
+}) {
+    const openMonths = months.filter((item) => item.remaining > 0);
+    const paidMonths = months.filter((item) => item.remaining <= 0);
+
+    const renderMonth = (item: StatementMonth) => {
+        const isPaid = item.remaining <= 0;
+        const partialNote = item.paid > 0 ? `de ${formatCurrency(item.total)}` : undefined;
+
+        return (
+            <li key={item.month}>
+                <MonthTile
+                    href={`${path}?mes=${item.month}`}
+                    label={capitalize(formatMonthPt(item.month, "long"))}
+                    value={formatCurrency(isPaid ? item.total : item.remaining)}
+                    note={isPaid ? "Pago" : item.isOverdue ? "Em atraso" : partialNote}
+                    isSelected={item.month === selected}
+                    isAlert={item.isOverdue}
+                />
+            </li>
+        );
+    };
+
+    return (
+        <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 className="font-semibold text-zinc-900 dark:text-zinc-50">Quanto pagar em cada mês</h2>
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                Toque em um mês para ver só as parcelas dele.
+            </p>
+            <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <li>
+                    <MonthTile
+                        href={path}
+                        label="Todos os meses"
+                        value={formatCurrency(remaining)}
+                        isSelected={!selected}
+                    />
+                </li>
+                {openMonths.map(renderMonth)}
+            </ul>
+            {paidMonths.length > 0 ? (
+                <details className="mt-3" open={paidMonths.some((item) => item.month === selected)}>
+                    <summary className="cursor-pointer text-sm text-zinc-600 dark:text-zinc-400">
+                        Meses já pagos ({paidMonths.length})
+                    </summary>
+                    <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                        {paidMonths.map(renderMonth)}
+                    </ul>
+                </details>
+            ) : null}
+        </section>
+    );
+}
+
 function DebitSection({ debit }: { debit: DebtorStatementView["debits"][number] }) {
     return (
         <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -106,11 +223,25 @@ function DebitSection({ debit }: { debit: DebtorStatementView["debits"][number] 
     );
 }
 
-export default async function SharedDebtsPage({ params }: { params: Promise<{ token: string }> }) {
+export default async function SharedDebtsPage({
+    params,
+    searchParams,
+}: {
+    params: Promise<{ token: string }>;
+    searchParams: Promise<{ mes?: string | string[] }>;
+}) {
     const { token } = await params;
+    const { mes } = await searchParams;
     const statement = await getDebtorStatementByToken(token);
 
     if (!statement) notFound();
+
+    const months = getStatementMonths(statement.debits);
+    // Um mês desconhecido na URL mostra tudo, em vez de uma página vazia.
+    const selected = months.find((item) => item.month === mes);
+    const debits = selected
+        ? filterDebitsByMonth(statement.debits, selected.month)
+        : statement.debits;
 
     const updatedAt = new Intl.DateTimeFormat("pt-BR", {
         dateStyle: "short",
@@ -136,8 +267,24 @@ export default async function SharedDebtsPage({ params }: { params: Promise<{ to
             ) : (
                 <>
                     <Summary summary={statement.summary} />
+                    <MonthPicker
+                        path={`/share/${token}`}
+                        months={months}
+                        remaining={statement.summary.remaining}
+                        selected={selected?.month}
+                    />
                     <div className="flex flex-col gap-4">
-                        {statement.debits.map((debit) => (
+                        {selected ? (
+                            <h2 className="flex flex-wrap items-baseline justify-between gap-x-4 text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+                                {capitalize(formatMonthPt(selected.month, "long"))}
+                                <span className="tabular-nums">
+                                    {selected.remaining > 0
+                                        ? `A pagar: ${formatCurrency(selected.remaining)}`
+                                        : "Tudo pago"}
+                                </span>
+                            </h2>
+                        ) : null}
+                        {debits.map((debit) => (
                             <DebitSection key={debit.id} debit={debit} />
                         ))}
                     </div>
